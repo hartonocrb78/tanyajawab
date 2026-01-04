@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Rukun Islam</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .amiri-font {
+            font-family: 'Amiri', serif;
+        }
+        
+        .poppins-font {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .toast {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-loading {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .option-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-card:hover {
+            transform: translateX(4px);
+        }
+        
+        .option-selected {
+            transform: scale(1.02);
+        }
+        
+        .option-correct {
+            animation: correctPulse 0.5s ease;
+        }
+        
+        .option-incorrect {
+            animation: incorrectShake 0.5s ease;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full poppins-font">
+  <div id="app" class="w-full h-full">
+   <div class="min-h-full flex flex-col"><!-- Header -->
+    <header class="px-6 py-8 text-center">
+     <h1 id="app-title" class="text-4xl font-bold mb-2">Kuis Rukun Islam</h1>
+     <p class="text-lg opacity-90">Berdasarkan buku karya Syaikh Muhammad Jamil Zainu Rahimahullah Ta'ala</p>
+    </header><!-- Toast Notification -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50"></div><!-- Main Content -->
+    <main class="flex-1 px-6 pb-8 overflow-auto">
+     <div class="max-w-4xl mx-auto"><!-- Home Section -->
+      <div id="home-section"><!-- Welcome Card -->
+       <div class="rounded-2xl p-8 shadow-lg mb-8 text-center">
+        <div class="text-6xl mb-4">
+         📖
+        </div>
+        <h2 class="text-2xl font-bold mb-3">Selamat Datang!</h2>
+        <p class="opacity-80 mb-6">Uji pemahaman Anda tentang Rukun Islam melalui soal-soal pilihan ganda</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto"><button id="btn-start-quiz" class="px-8 py-6 rounded-xl font-semibold text-lg transition-all card-hover">
+          <div class="flex items-center justify-center gap-3">
+           <svg class="w-7 h-7" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+           </svg><span id="start-button-label">Mulai Kuis</span>
+          </div></button> <button id="btn-view-history" class="px-8 py-6 rounded-xl font-semibold text-lg transition-all card-hover">
+          <div class="flex items-center justify-center gap-3">
+           <svg class="w-7 h-7" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+           </svg><span id="history-button-label">Lihat Riwayat</span>
+          </div></button>
+        </div>
+       </div><!-- Statistics -->
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-xl p-6 shadow-md">
+         <div class="flex items-center justify-between">
+          <div>
+           <p class="text-sm opacity-80 mb-1">Total Kuis</p>
+           <p id="total-quiz" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="p-4 rounded-full opacity-20">
+           <svg class="w-8 h-8" fill="currentColor" viewbox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+           </svg>
+          </div>
+         </div>
+        </div>
+        <div class="rounded-xl p-6 shadow-md">
+         <div class="flex items-center justify-between">
+          <div>
+           <p class="text-sm opacity-80 mb-1">Jawaban Benar</p>
+           <p id="correct-answers" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="p-4 rounded-full opacity-20">
+           <svg class="w-8 h-8" fill="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+           </svg>
+          </div>
+         </div>
+        </div>
+        <div class="rounded-xl p-6 shadow-md">
+         <div class="flex items-center justify-between">
+          <div>
+           <p class="text-sm opacity-80 mb-1">Rata-rata Skor</p>
+           <p id="average-score" class="text-3xl font-bold">0%</p>
+          </div>
+          <div class="p-4 rounded-full opacity-20">
+           <svg class="w-8 h-8" fill="currentColor" viewbox="0 0 24 24"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+           </svg>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Quiz Section -->
+      <div id="quiz-section" class="hidden"><!-- Progress Bar -->
+       <div class="mb-6">
+        <div class="flex items-center justify-between mb-2"><span class="text-sm font-medium">Pertanyaan <span id="current-question">1</span> dari <span id="total-questions">10</span></span> <span class="text-sm font-medium"><span id="progress-percentage">0</span>%</span>
+        </div>
+        <div class="w-full rounded-full h-3 overflow-hidden">
+         <div id="progress-bar" class="progress-bar h-full rounded-full" style="width: 0%"></div>
+        </div>
+       </div><!-- Question Card -->
+       <div class="rounded-2xl p-8 shadow-lg mb-6">
+        <div class="flex items-start gap-4 mb-6">
+         <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl flex-shrink-0"><span id="question-number">1</span>
+         </div>
+         <div class="flex-1">
+          <h3 id="question-text" class="text-xl font-semibold leading-relaxed"><!-- Question akan ditampilkan di sini --></h3>
+         </div>
+        </div><!-- Options -->
+        <div id="options-container" class="space-y-3"><!-- Options akan ditampilkan di sini -->
+        </div><!-- Navigation Buttons -->
+        <div class="flex items-center justify-between mt-8"><button id="btn-prev" class="px-6 py-3 rounded-lg font-semibold transition-all opacity-50 cursor-not-allowed" disabled>
+          <div class="flex items-center gap-2">
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+           </svg><span>Sebelumnya</span>
+          </div></button> <button id="btn-next" class="px-6 py-3 rounded-lg font-semibold transition-all opacity-50 cursor-not-allowed" disabled>
+          <div class="flex items-center gap-2"><span id="next-button-text">Selanjutnya</span>
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+           </svg>
+          </div></button>
+        </div>
+       </div>
+      </div><!-- Result Section -->
+      <div id="result-section" class="hidden">
+       <div class="rounded-2xl p-8 shadow-lg text-center">
+        <div id="result-icon" class="text-8xl mb-4">
+         🎉
+        </div>
+        <h2 class="text-3xl font-bold mb-3">Kuis Selesai!</h2>
+        <p class="text-lg opacity-80 mb-6">Berikut hasil kuis Anda:</p>
+        <div class="max-w-md mx-auto mb-8">
+         <div class="rounded-xl p-6 mb-4">
+          <p class="text-sm opacity-80 mb-2">Skor Anda</p>
+          <p id="final-score" class="text-6xl font-bold">0%</p>
+         </div>
+         <div class="grid grid-cols-2 gap-4">
+          <div class="rounded-lg p-4">
+           <p class="text-sm opacity-80 mb-1">Benar</p>
+           <p id="correct-count" class="text-2xl font-bold">0</p>
+          </div>
+          <div class="rounded-lg p-4">
+           <p class="text-sm opacity-80 mb-1">Salah</p>
+           <p id="incorrect-count" class="text-2xl font-bold">0</p>
+          </div>
+         </div>
+        </div>
+        <div class="flex gap-4 justify-center"><button id="btn-restart" class="px-8 py-4 rounded-xl font-semibold text-lg transition-all card-hover"> Ulang Kuis </button> <button id="btn-home" class="px-8 py-4 rounded-xl font-semibold text-lg transition-all card-hover"> Kembali ke Beranda </button>
+        </div>
+       </div>
+      </div><!-- History Section -->
+      <div id="history-section" class="hidden">
+       <div class="rounded-2xl p-8 shadow-lg">
+        <div class="flex items-center justify-between mb-6">
+         <h2 class="text-2xl font-bold">Riwayat Kuis</h2><button id="btn-close-history" class="p-2 rounded-lg transition-colors hover:opacity-80">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg></button>
+        </div>
+        <div id="history-list" class="space-y-3"></div>
+        <div id="history-empty" class="text-center py-12 rounded-xl opacity-60">
+         <svg class="w-16 h-16 mx-auto mb-3 opacity-40" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+         </svg>
+         <p>Belum ada riwayat kuis</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </main>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            background_color: "#f0fdf4",
+            surface_color: "#ffffff",
+            text_color: "#14532d",
+            primary_action_color: "#16a34a",
+            secondary_action_color: "#22c55e",
+            font_family: "Poppins",
+            font_size: 16,
+            app_title: "Kuis Rukun Islam",
+            start_button_label: "Mulai Kuis",
+            history_button_label: "Lihat Riwayat"
+        };
+
+        // Data soal tentang Rukun Islam dan Aqidah
+        const questions = [
+            // ===== BAGIAN AQIDAH (54 SOAL) =====
+            
+            // Soal Aqidah: Konsep Dasar Iman dan Tauhid
+            {
+                id: 1,
+                question: "Apa makna 'Aqidah dalam Islam?",
+                options: ["Hukum Islam", "Keyakinan yang mengikat hati", "Ibadah ritual", "Akhlak mulia"],
+                correct: 1
+            },
+            {
+                id: 2,
+                question: "Aqidah Islamiyyah bersumber dari...",
+                options: ["Akal manusia", "Al-Quran dan As-Sunnah", "Pendapat ulama", "Tradisi budaya"],
+                correct: 1
+            },
+            {
+                id: 3,
+                question: "Apa definisi Tauhid?",
+                options: ["Mengesakan Allah dalam beribadah", "Berbuat baik", "Mengikuti Rasul", "Membaca Al-Quran"],
+                correct: 0
+            },
+            {
+                id: 4,
+                question: "Berapa jumlah Rukun Iman?",
+                options: ["4", "5", "6", "7"],
+                correct: 2
+            },
+            {
+                id: 5,
+                question: "Rukun Iman yang pertama adalah iman kepada...",
+                options: ["Malaikat", "Allah", "Kitab-kitab", "Rasul-rasul"],
+                correct: 1
+            },
+            
+            // Soal Aqidah: Iman Kepada Allah
+            {
+                id: 6,
+                question: "Beriman kepada Allah mencakup keyakinan terhadap...",
+                options: ["Wujud, Rububiyyah, Uluhiyyah, dan Asma wa Sifat-Nya", "Wujud-Nya saja", "Kekuasaan-Nya saja", "Nama-nama-Nya saja"],
+                correct: 0
+            },
+            {
+                id: 7,
+                question: "Tauhid Rububiyyah adalah mengesakan Allah dalam...",
+                options: ["Beribadah", "Menciptakan dan mengatur alam", "Nama dan sifat", "Perintah dan larangan"],
+                correct: 1
+            },
+            {
+                id: 8,
+                question: "Tauhid Uluhiyyah adalah mengesakan Allah dalam...",
+                options: ["Menciptakan", "Beribadah dan ketaatan", "Nama-nama", "Rezeki"],
+                correct: 1
+            },
+            {
+                id: 9,
+                question: "Tauhid Asma wa Sifat adalah...",
+                options: ["Menetapkan nama dan sifat Allah sesuai Al-Quran dan Sunnah", "Menafsirkan sifat Allah menurut akal", "Menolak semua sifat Allah", "Menyerupakan Allah dengan makhluk"],
+                correct: 0
+            },
+            {
+                id: 10,
+                question: "Asmaul Husna artinya...",
+                options: ["Nama-nama yang indah", "Sifat-sifat Allah", "Ayat-ayat Allah", "Kekuasaan Allah"],
+                correct: 0
+            },
+            {
+                id: 11,
+                question: "Salah satu nama Allah yang artinya 'Maha Pengasih' adalah...",
+                options: ["Al-Rahim", "Ar-Rahman", "Al-Karim", "Al-Halim"],
+                correct: 1
+            },
+            {
+                id: 12,
+                question: "Sifat Allah yang wajib adalah...",
+                options: ["Sama dengan makhluk", "Sempurna dan tidak ada kekurangan", "Berubah-ubah", "Terbatas"],
+                correct: 1
+            },
+            {
+                id: 13,
+                question: "Allah menciptakan langit dan bumi dalam...",
+                options: ["5 hari", "6 hari", "7 hari", "1 hari"],
+                correct: 1
+            },
+            {
+                id: 14,
+                question: "Manakah pernyataan yang benar tentang Allah?",
+                options: ["Allah butuh makhluk", "Allah tidak butuh kepada siapapun", "Allah seperti manusia", "Allah berada di tempat tertentu"],
+                correct: 1
+            },
+            
+            // Soal Aqidah: Iman Kepada Malaikat
+            {
+                id: 15,
+                question: "Malaikat diciptakan dari...",
+                options: ["Api", "Cahaya (Nur)", "Tanah", "Angin"],
+                correct: 1
+            },
+            {
+                id: 16,
+                question: "Malaikat yang bertugas menyampaikan wahyu adalah...",
+                options: ["Mikail", "Jibril", "Israfil", "Izrail"],
+                correct: 1
+            },
+            {
+                id: 17,
+                question: "Malaikat yang bertugas mencabut nyawa adalah...",
+                options: ["Jibril", "Mikail", "Izrail (Malakul Maut)", "Israfil"],
+                correct: 2
+            },
+            {
+                id: 18,
+                question: "Malaikat yang bertugas meniup sangkakala adalah...",
+                options: ["Jibril", "Israfil", "Mikail", "Ridwan"],
+                correct: 1
+            },
+            {
+                id: 19,
+                question: "Malaikat Mikail bertugas mengatur...",
+                options: ["Wahyu", "Hujan dan rezeki", "Kematian", "Sangkakala"],
+                correct: 1
+            },
+            {
+                id: 20,
+                question: "Malaikat Raqib dan Atid bertugas...",
+                options: ["Menyampaikan wahyu", "Mencatat amal perbuatan manusia", "Menjaga surga", "Menjaga neraka"],
+                correct: 1
+            },
+            {
+                id: 21,
+                question: "Malaikat yang menjaga neraka bernama...",
+                options: ["Ridwan", "Malik", "Munkar", "Nakir"],
+                correct: 1
+            },
+            {
+                id: 22,
+                question: "Malaikat Munkar dan Nakir bertugas...",
+                options: ["Mencatat amal", "Menanya di alam kubur", "Menjaga surga", "Meniup sangkakala"],
+                correct: 1
+            },
+            
+            // Soal Aqidah: Iman Kepada Kitab-Kitab
+            {
+                id: 23,
+                question: "Berapa jumlah kitab Allah yang wajib kita imani?",
+                options: ["3 kitab", "4 kitab", "5 kitab", "Sangat banyak, yang disebutkan 4 kitab"],
+                correct: 3
+            },
+            {
+                id: 24,
+                question: "Kitab yang diturunkan kepada Nabi Musa adalah...",
+                options: ["Injil", "Taurat", "Zabur", "Al-Quran"],
+                correct: 1
+            },
+            {
+                id: 25,
+                question: "Kitab Zabur diturunkan kepada Nabi...",
+                options: ["Musa", "Isa", "Daud", "Ibrahim"],
+                correct: 2
+            },
+            {
+                id: 26,
+                question: "Kitab Injil diturunkan kepada Nabi...",
+                options: ["Musa", "Isa", "Muhammad", "Ibrahim"],
+                correct: 1
+            },
+            {
+                id: 27,
+                question: "Kitab terakhir yang diturunkan Allah adalah...",
+                options: ["Taurat", "Injil", "Zabur", "Al-Quran"],
+                correct: 3
+            },
+            {
+                id: 28,
+                question: "Al-Quran diturunkan dalam bahasa...",
+                options: ["Ibrani", "Suryani", "Arab", "Yunani"],
+                correct: 2
+            },
+            {
+                id: 29,
+                question: "Al-Quran dijamin kemurniannya oleh...",
+                options: ["Manusia", "Allah sendiri", "Para ulama", "Pemerintah"],
+                correct: 1
+            },
+            {
+                id: 30,
+                question: "Berapa jumlah surah dalam Al-Quran?",
+                options: ["110 surah", "114 surah", "120 surah", "130 surah"],
+                correct: 1
+            },
+            
+            // Soal Aqidah: Iman Kepada Rasul
+            {
+                id: 31,
+                question: "Rasul pertama yang diutus Allah adalah...",
+                options: ["Adam", "Nuh", "Ibrahim", "Musa"],
+                correct: 1
+            },
+            {
+                id: 32,
+                question: "Rasul terakhir dan penutup para Nabi adalah...",
+                options: ["Isa", "Musa", "Ibrahim", "Muhammad ﷺ"],
+                correct: 3
+            },
+            {
+                id: 33,
+                question: "Berapa jumlah Rasul Ulul Azmi?",
+                options: ["3 Rasul", "4 Rasul", "5 Rasul", "6 Rasul"],
+                correct: 2
+            },
+            {
+                id: 34,
+                question: "Siapa saja Rasul Ulul Azmi?",
+                options: ["Nuh, Ibrahim, Musa, Isa, Muhammad", "Adam, Nuh, Ibrahim, Musa, Isa", "Ibrahim, Ismail, Ishaq, Yakub, Yusuf", "Daud, Sulaiman, Ayyub, Yunus, Harun"],
+                correct: 0
+            },
+            {
+                id: 35,
+                question: "Tugas para Rasul adalah...",
+                options: ["Menjadi raja", "Menyampaikan wahyu Allah kepada manusia", "Mengumpulkan harta", "Menaklukkan negara"],
+                correct: 1
+            },
+            {
+                id: 36,
+                question: "Nabi Muhammad ﷺ lahir di kota...",
+                options: ["Madinah", "Makkah", "Thaif", "Yaman"],
+                correct: 1
+            },
+            {
+                id: 37,
+                question: "Mukjizat terbesar Nabi Muhammad ﷺ adalah...",
+                options: ["Membelah bulan", "Al-Quran", "Isra Mi'raj", "Air dari jari-jemari"],
+                correct: 1
+            },
+            {
+                id: 38,
+                question: "Sifat wajib bagi para Rasul adalah...",
+                options: ["Kaya dan berkuasa", "Shiddiq, Amanah, Tabligh, Fathonah", "Tampan dan tinggi", "Pandai berdagang"],
+                correct: 1
+            },
+            
+            // Soal Aqidah: Iman Kepada Hari Akhir
+            {
+                id: 39,
+                question: "Hari Kiamat disebut juga dengan...",
+                options: ["Yaumul Mizan", "Yaumul Qiyamah", "Yaumul Jaza", "Yaumul Hisab"],
+                correct: 1
+            },
+            {
+                id: 40,
+                question: "Yang mengetahui kapan terjadinya hari kiamat adalah...",
+                options: ["Para Nabi", "Para Malaikat", "Para Ulama", "Hanya Allah"],
+                correct: 3
+            },
+            {
+                id: 41,
+                question: "Tanda-tanda hari kiamat terbagi menjadi...",
+                options: ["Kecil dan besar", "Dekat dan jauh", "Sughra (kecil) dan Kubra (besar)", "Umum dan khusus"],
+                correct: 2
+            },
+            {
+                id: 42,
+                question: "Setelah mati, manusia akan ditanya di alam kubur oleh malaikat...",
+                options: ["Jibril dan Mikail", "Munkar dan Nakir", "Raqib dan Atid", "Malik dan Ridwan"],
+                correct: 1
+            },
+            {
+                id: 43,
+                question: "Pertanyaan di alam kubur adalah tentang...",
+                options: ["Harta dan kedudukan", "Rabb, Agama, dan Nabi", "Keluarga dan pekerjaan", "Negara dan bangsa"],
+                correct: 1
+            },
+            {
+                id: 44,
+                question: "Padang Mahsyar adalah tempat...",
+                options: ["Dikumpulkannya semua makhluk", "Neraka", "Surga", "Alam kubur"],
+                correct: 0
+            },
+            {
+                id: 45,
+                question: "Mizan adalah...",
+                options: ["Jembatan", "Timbangan amal", "Kitab catatan amal", "Pintu surga"],
+                correct: 1
+            },
+            {
+                id: 46,
+                question: "Shirath adalah...",
+                options: ["Timbangan amal", "Jembatan di atas neraka", "Kitab amal", "Syafaat"],
+                correct: 1
+            },
+            {
+                id: 47,
+                question: "Surga dalam bahasa Arab disebut...",
+                options: ["Jahannam", "Jannah", "Naar", "Hawiyah"],
+                correct: 1
+            },
+            {
+                id: 48,
+                question: "Surga tertinggi adalah...",
+                options: ["Firdaus", "Adn", "Ma'wa", "Naim"],
+                correct: 0
+            },
+            {
+                id: 49,
+                question: "Neraka dalam bahasa Arab disebut...",
+                options: ["Jannah", "Jahannam", "Firdaus", "Naim"],
+                correct: 1
+            },
+            
+            // Soal Aqidah: Iman Kepada Qada dan Qadar
+            {
+                id: 50,
+                question: "Qada dan Qadar artinya...",
+                options: ["Doa dan usaha", "Ketentuan dan takdir Allah", "Rezeki dan jodoh", "Umur dan ajal"],
+                correct: 1
+            },
+            {
+                id: 51,
+                question: "Beriman kepada Qadar mencakup keyakinan bahwa...",
+                options: ["Manusia tidak punya pilihan", "Allah mengetahui dan menetapkan segala sesuatu", "Tidak perlu berusaha", "Semuanya kebetulan"],
+                correct: 1
+            },
+            {
+                id: 52,
+                question: "Meskipun beriman kepada Qadar, manusia tetap wajib...",
+                options: ["Pasrah tanpa usaha", "Berusaha dan berikhtiar", "Menyalahkan takdir", "Mengeluh"],
+                correct: 1
+            },
+            {
+                id: 53,
+                question: "Empat tingkatan iman kepada Qadar adalah...",
+                options: ["Ilmu, Kitabah, Masyiah, Khalq", "Iman, Islam, Ihsan, Ikhlas", "Subuh, Dzuhur, Ashar, Maghrib", "Tauhid, Risalah, Akhirat, Qadar"],
+                correct: 0
+            },
+            {
+                id: 54,
+                question: "Sikap yang benar terhadap musibah adalah...",
+                options: ["Mengeluh dan putus asa", "Sabar dan mengharap pahala", "Menyalahkan Allah", "Marah-marah"],
+                correct: 1
+            },
+            
+            // ===== BAGIAN RUKUN ISLAM (40 SOAL) =====
+            
+            // Soal Umum tentang Rukun Islam
+            {
+                id: 55,
+                question: "Berapa jumlah Rukun Islam?",
+                options: ["3", "4", "5", "6"],
+                correct: 2
+            },
+            {
+                id: 56,
+                question: "Siapa yang menyebutkan Rukun Islam yang lima dalam hadits?",
+                options: ["Abu Bakar", "Umar bin Khattab", "Rasulullah ﷺ", "Ali bin Abi Thalib"],
+                correct: 2
+            },
+            
+            // Rukun Islam Pertama: Syahadat
+            {
+                id: 57,
+                question: "Apa Rukun Islam yang pertama?",
+                options: ["Shalat", "Puasa", "Syahadat", "Zakat"],
+                correct: 2
+            },
+            {
+                id: 58,
+                question: "Kalimat Syahadat terdiri dari dua kalimat, yaitu bersaksi bahwa tidak ada Tuhan selain Allah dan...",
+                options: ["Muhammad Rasulullah", "Allah Maha Besar", "Islam agama yang benar", "Al-Quran kitab Allah"],
+                correct: 0
+            },
+            {
+                id: 59,
+                question: "Makna 'Laa ilaaha illallah' adalah...",
+                options: ["Tidak ada Tuhan selain Allah", "Allah Maha Esa", "Allah Maha Kuasa", "Tiada daya dan upaya kecuali dengan Allah"],
+                correct: 0
+            },
+            {
+                id: 60,
+                question: "Syarat diterimanya Syahadat adalah...",
+                options: ["Diucapkan dengan keras", "Disertai pemahaman dan keyakinan", "Di hadapan banyak orang", "Di tempat suci"],
+                correct: 1
+            },
+            {
+                id: 61,
+                question: "Makna bersaksi bahwa Muhammad adalah Rasulullah mengandung konsekuensi...",
+                options: ["Mencintai beliau saja", "Menaati perintah dan menjauhi larangan beliau", "Menghafalkan haditsnya", "Mengunjungi makamnya"],
+                correct: 1
+            },
+            
+            // Rukun Islam Kedua: Shalat
+            {
+                id: 62,
+                question: "Rukun Islam kedua adalah...",
+                options: ["Zakat", "Shalat lima waktu", "Puasa Ramadhan", "Haji"],
+                correct: 1
+            },
+            {
+                id: 63,
+                question: "Berapa kali umat Islam diwajibkan shalat dalam sehari semalam?",
+                options: ["3 kali", "4 kali", "5 kali", "6 kali"],
+                correct: 2
+            },
+            {
+                id: 64,
+                question: "Shalat pertama yang diwajibkan kepada umat Islam adalah...",
+                options: ["Shalat Subuh", "Shalat Zhuhur", "Shalat Ashar", "Shalat lima waktu sekaligus"],
+                correct: 3
+            },
+            {
+                id: 65,
+                question: "Syarat wajib shalat adalah...",
+                options: ["Kaya dan sehat", "Islam, baligh, dan berakal", "Dewasa dan kuat", "Laki-laki saja"],
+                correct: 1
+            },
+            {
+                id: 66,
+                question: "Shalat yang dikerjakan pada tengah hari setelah matahari tergelincir adalah...",
+                options: ["Shalat Subuh", "Shalat Zhuhur", "Shalat Ashar", "Shalat Maghrib"],
+                correct: 1
+            },
+            {
+                id: 67,
+                question: "Hukum meninggalkan shalat dengan sengaja adalah...",
+                options: ["Makruh", "Mubah", "Dosa besar", "Halal"],
+                correct: 2
+            },
+            {
+                id: 68,
+                question: "Jumlah rakaat shalat Maghrib adalah...",
+                options: ["2 rakaat", "3 rakaat", "4 rakaat", "5 rakaat"],
+                correct: 1
+            },
+            {
+                id: 69,
+                question: "Rukun shalat yang pertama adalah...",
+                options: ["Membaca Al-Fatihah", "Takbiratul ihram", "Ruku", "Sujud"],
+                correct: 1
+            },
+            
+            // Rukun Islam Ketiga: Zakat
+            {
+                id: 70,
+                question: "Rukun Islam ketiga adalah menunaikan zakat. Zakat diberikan kepada...",
+                options: ["Orang kaya", "Orang yang berhak menerima (8 asnaf)", "Pemerintah", "Keluarga sendiri"],
+                correct: 1
+            },
+            {
+                id: 71,
+                question: "Berapa golongan yang berhak menerima zakat?",
+                options: ["5 golongan", "6 golongan", "7 golongan", "8 golongan"],
+                correct: 3
+            },
+            {
+                id: 72,
+                question: "Nisab zakat emas adalah...",
+                options: ["50 gram", "85 gram", "100 gram", "200 gram"],
+                correct: 1
+            },
+            {
+                id: 73,
+                question: "Harta yang telah mencapai nisab wajib dikeluarkan zakatnya setelah berlalu...",
+                options: ["6 bulan", "1 tahun (haul)", "2 tahun", "Setiap bulan"],
+                correct: 1
+            },
+            {
+                id: 74,
+                question: "Kadar zakat yang wajib dikeluarkan dari harta (emas/perak/uang) adalah...",
+                options: ["1,5%", "2%", "2,5%", "5%"],
+                correct: 2
+            },
+            {
+                id: 75,
+                question: "Manakah yang TIDAK termasuk golongan penerima zakat?",
+                options: ["Fakir dan miskin", "Amil zakat", "Orang kaya", "Muallaf"],
+                correct: 2
+            },
+            {
+                id: 76,
+                question: "Hikmah dari zakat adalah...",
+                options: ["Mengurangi harta", "Membersihkan harta dan jiwa", "Menambah beban", "Hanya kewajiban saja"],
+                correct: 1
+            },
+            
+            // Rukun Islam Keempat: Puasa Ramadhan
+            {
+                id: 77,
+                question: "Puasa di bulan Ramadhan adalah Rukun Islam yang ke...",
+                options: ["Kedua", "Ketiga", "Keempat", "Kelima"],
+                correct: 2
+            },
+            {
+                id: 78,
+                question: "Puasa Ramadhan diwajibkan pada tahun ke berapa Hijriyah?",
+                options: ["Tahun pertama", "Tahun kedua", "Tahun ketiga", "Tahun kelima"],
+                correct: 1
+            },
+            {
+                id: 79,
+                question: "Rukun puasa adalah...",
+                options: ["Makan sahur", "Niat dan menahan diri dari hal yang membatalkan", "Berbuka dengan kurma", "Shalat tarawih"],
+                correct: 1
+            },
+            {
+                id: 80,
+                question: "Waktu imsak (memulai puasa) adalah dari terbit fajar hingga...",
+                options: ["Matahari terbit", "Tengah hari", "Matahari terbenam", "Tengah malam"],
+                correct: 2
+            },
+            {
+                id: 81,
+                question: "Manakah yang membatalkan puasa?",
+                options: ["Mandi", "Makan dan minum dengan sengaja", "Berkeringat", "Mencium bau harum"],
+                correct: 1
+            },
+            {
+                id: 82,
+                question: "Orang yang sakit atau dalam perjalanan boleh...",
+                options: ["Tidak puasa selamanya", "Mengganti puasa di hari lain", "Membayar fidyah saja", "Tidak wajib puasa"],
+                correct: 1
+            },
+            {
+                id: 83,
+                question: "Hikmah puasa Ramadhan adalah...",
+                options: ["Menurunkan berat badan", "Melatih kesabaran dan ketakwaan", "Menghemat makanan", "Tradisi tahunan"],
+                correct: 1
+            },
+            {
+                id: 84,
+                question: "Lailatul Qadr yang lebih baik dari seribu bulan terdapat pada bulan...",
+                options: ["Syawal", "Dzulhijjah", "Ramadhan", "Muharram"],
+                correct: 2
+            },
+            
+            // Rukun Islam Kelima: Haji
+            {
+                id: 85,
+                question: "Haji ke Baitullah adalah Rukun Islam yang ke...",
+                options: ["Ketiga", "Keempat", "Kelima", "Keenam"],
+                correct: 2
+            },
+            {
+                id: 86,
+                question: "Syarat wajib haji adalah...",
+                options: ["Islam, baligh, berakal, dan mampu", "Islam saja", "Kaya raya", "Dewasa saja"],
+                correct: 0
+            },
+            {
+                id: 87,
+                question: "Haji diwajibkan sekali seumur hidup bagi yang...",
+                options: ["Sangat kaya", "Mampu melaksanakannya", "Berumur di atas 50 tahun", "Sudah menikah"],
+                correct: 1
+            },
+            {
+                id: 88,
+                question: "Rukun haji yang pertama adalah...",
+                options: ["Thawaf", "Sa'i", "Ihram (niat)", "Wukuf di Arafah"],
+                correct: 2
+            },
+            {
+                id: 89,
+                question: "Wukuf di Arafah dilaksanakan pada tanggal...",
+                options: ["8 Dzulhijjah", "9 Dzulhijjah", "10 Dzulhijjah", "11 Dzulhijjah"],
+                correct: 1
+            },
+            {
+                id: 90,
+                question: "Thawaf adalah...",
+                options: ["Lari kecil antara Shafa dan Marwah", "Mengelilingi Ka'bah 7 kali", "Melempar jumrah", "Wukuf di Arafah"],
+                correct: 1
+            },
+            {
+                id: 91,
+                question: "Sa'i dilakukan antara bukit...",
+                options: ["Arafah dan Muzdalifah", "Shafa dan Marwah", "Mina dan Arafah", "Shafa dan Mina"],
+                correct: 1
+            },
+            {
+                id: 92,
+                question: "Mabit (bermalam) di Muzdalifah dilakukan pada malam...",
+                options: ["8 Dzulhijjah", "9 Dzulhijjah", "10 Dzulhijjah", "11 Dzulhijjah"],
+                correct: 2
+            },
+            {
+                id: 93,
+                question: "Melempar jumrah aqabah dilakukan pada tanggal...",
+                options: ["9 Dzulhijjah", "10 Dzulhijjah", "11 Dzulhijjah", "12 Dzulhijjah"],
+                correct: 1
+            },
+            {
+                id: 94,
+                question: "Manakah yang BUKAN termasuk Rukun Islam?",
+                options: ["Syahadat", "Shalat", "Jihad", "Zakat"],
+                correct: 2
+            }
+        ];
+
+        let allRecords = [];
+        let recordCount = 0;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let quizInProgress = false;
+
+        const dataHandler = {
+            onDataChanged(data) {
+                allRecords = data;
+                recordCount = data.length;
+                updateStatistics();
+                renderHistory();
+            }
+        };
+
+        function updateStatistics() {
+            const totalQuiz = allRecords.length;
+            const correctAnswers = allRecords.filter(r => r.is_correct).length;
+            const averageScore = totalQuiz > 0 
+                ? Math.round(allRecords.reduce((sum, r) => sum + r.score, 0) / totalQuiz) 
+                : 0;
+
+            document.getElementById('total-quiz').textContent = totalQuiz;
+            document.getElementById('correct-answers').textContent = correctAnswers;
+            document.getElementById('average-score').textContent = averageScore + '%';
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            const historyEmpty = document.getElementById('history-empty');
+
+            historyList.innerHTML = '';
+
+            if (allRecords.length === 0) {
+                historyEmpty.classList.remove('hidden');
+            } else {
+                historyEmpty.classList.add('hidden');
+                const sortedRecords = [...allRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                sortedRecords.forEach(record => {
+                    historyList.appendChild(createHistoryCard(record));
+                });
+            }
+        }
+
+        function createHistoryCard(record) {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl p-5 shadow-md card-hover';
+            card.dataset.recordId = record.id;
+
+            const date = new Date(record.date);
+            const formattedDate = date.toLocaleDateString('id-ID', { 
+                day: 'numeric', 
+                month: 'long', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const scoreColor = record.score >= 80 ? '#16a34a' : record.score >= 60 ? '#f59e0b' : '#dc2626';
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="text-3xl font-bold" style="color: ${scoreColor}">${record.score}%</div>
+                            <div>
+                                <p class="font-semibold">${record.question}</p>
+                                <p class="text-sm opacity-70">Jawaban: ${record.user_answer}</p>
+                            </div>
+                        </div>
+                        <p class="text-xs opacity-60">${formattedDate}</p>
+                    </div>
+                    <button class="delete-btn p-2 rounded-lg transition-colors ml-4" data-id="${record.id}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            
+            toast.className = `toast ${bgColor} text-white px-6 py-4 rounded-lg shadow-lg mb-2`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            quizInProgress = true;
+
+            document.getElementById('home-section').classList.add('hidden');
+            document.getElementById('quiz-section').classList.remove('hidden');
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('history-section').classList.add('hidden');
+
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('total-questions').textContent = questions.length;
+            document.getElementById('question-number').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-text').textContent = question.question;
+            
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress-percentage').textContent = Math.round(progress);
+            document.getElementById('progress-bar').style.width = progress + '%';
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionCard = document.createElement('div');
+                optionCard.className = 'option-card rounded-xl p-4 border-2 transition-all';
+                optionCard.dataset.index = index;
+
+                const letters = ['A', 'B', 'C', 'D'];
+                optionCard.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold">
+                            ${letters[index]}
+                        </div>
+                        <span class="font-medium">${option}</span>
+                    </div>
+                `;
+
+                optionCard.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionCard);
+            });
+
+            if (userAnswers[currentQuestionIndex] !== null) {
+                selectOption(userAnswers[currentQuestionIndex], false);
+            }
+
+            updateNavigationButtons();
+            applyQuizColors();
+        }
+
+        function selectOption(index, saveAnswer = true) {
+            if (saveAnswer) {
+                userAnswers[currentQuestionIndex] = index;
+            }
+
+            const options = document.querySelectorAll('.option-card');
+            options.forEach((option, i) => {
+                if (i === index) {
+                    option.classList.add('option-selected');
+                } else {
+                    option.classList.remove('option-selected');
+                }
+            });
+
+            updateNavigationButtons();
+            applyQuizColors();
+        }
+
+        function updateNavigationButtons() {
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const nextButtonText = document.getElementById('next-button-text');
+
+            if (currentQuestionIndex === 0) {
+                btnPrev.disabled = true;
+                btnPrev.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnPrev.disabled = false;
+                btnPrev.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            if (userAnswers[currentQuestionIndex] !== null) {
+                btnNext.disabled = false;
+                btnNext.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnNext.disabled = true;
+                btnNext.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            if (currentQuestionIndex === questions.length - 1) {
+                nextButtonText.textContent = 'Selesai';
+            } else {
+                nextButtonText.textContent = 'Selanjutnya';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+
+        async function finishQuiz() {
+            let correctCount = 0;
+            
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / questions.length) * 100);
+            const incorrectCount = questions.length - correctCount;
+
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('result-section').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score + '%';
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+
+            const resultIcon = document.getElementById('result-icon');
+            if (score >= 80) {
+                resultIcon.textContent = '🎉';
+            } else if (score >= 60) {
+                resultIcon.textContent = '😊';
+            } else {
+                resultIcon.textContent = '📚';
+            }
+
+            if (recordCount >= 999) {
+                showToast('Batas maksimum 999 riwayat tercapai', 'error');
+                return;
+            }
+
+            for (let i = 0; i < questions.length; i++) {
+                const question = questions[i];
+                const isCorrect = userAnswers[i] === question.correct;
+                
+                const record = {
+                    id: Date.now().toString() + '-' + i,
+                    question: question.question,
+                    user_answer: question.options[userAnswers[i]],
+                    is_correct: isCorrect,
+                    date: new Date().toISOString(),
+                    score: score
+                };
+
+                const result = await window.dataSdk.create(record);
+                if (!result.isOk) {
+                    showToast('Gagal menyimpan hasil kuis', 'error');
+                }
+            }
+
+            applyResultColors();
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function goHome() {
+            quizInProgress = false;
+            document.getElementById('home-section').classList.remove('hidden');
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('history-section').classList.add('hidden');
+        }
+
+        function showHistory() {
+            document.getElementById('home-section').classList.add('hidden');
+            document.getElementById('history-section').classList.remove('hidden');
+            renderHistory();
+        }
+
+        function hideHistory() {
+            document.getElementById('history-section').classList.add('hidden');
+            document.getElementById('home-section').classList.remove('hidden');
+        }
+
+        async function onConfigChange(config) {
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            const fontSize = config.font_size || defaultConfig.font_size;
+
+            document.body.style.backgroundColor = backgroundColor;
+            document.body.style.color = textColor;
+            
+            document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+            document.getElementById('start-button-label').textContent = config.start_button_label || defaultConfig.start_button_label;
+            document.getElementById('history-button-label').textContent = config.history_button_label || defaultConfig.history_button_label;
+
+            document.body.style.fontSize = `${fontSize}px`;
+            document.getElementById('app-title').style.fontSize = `${fontSize * 2.5}px`;
+
+            const fontStack = `${fontFamily}, Poppins, sans-serif`;
+            document.body.style.fontFamily = fontStack;
+
+            const cards = document.querySelectorAll('.shadow-md, .shadow-lg');
+            cards.forEach(card => {
+                card.style.backgroundColor = surfaceColor;
+                card.style.color = textColor;
+            });
+
+            const btnStart = document.getElementById('btn-start-quiz');
+            btnStart.style.backgroundColor = primaryColor;
+            btnStart.style.color = surfaceColor;
+
+            const btnHistory = document.getElementById('btn-view-history');
+            btnHistory.style.backgroundColor = secondaryColor;
+            btnHistory.style.color = surfaceColor;
+
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.backgroundColor = primaryColor;
+
+            applyQuizColors();
+            applyResultColors();
+        }
+
+        function applyQuizColors() {
+            const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+            const options = document.querySelectorAll('.option-card');
+            options.forEach((option, index) => {
+                option.style.backgroundColor = surfaceColor;
+                option.style.color = textColor;
+                
+                if (option.classList.contains('option-selected')) {
+                    option.style.borderColor = primaryColor;
+                    option.style.backgroundColor = `${primaryColor}20`;
+                } else {
+                    option.style.borderColor = `${textColor}30`;
+                }
+
+                const circle = option.querySelector('div > div');
+                if (circle) {
+                    circle.style.backgroundColor = option.classList.contains('option-selected') ? primaryColor : `${textColor}20`;
+                    circle.style.color = option.classList.contains('option-selected') ? surfaceColor : textColor;
+                }
+            });
+
+            const btnNext = document.getElementById('btn-next');
+            const btnPrev = document.getElementById('btn-prev');
+            
+            if (!btnNext.disabled) {
+                btnNext.style.backgroundColor = primaryColor;
+                btnNext.style.color = surfaceColor;
+            } else {
+                btnNext.style.backgroundColor = `${textColor}20`;
+                btnNext.style.color = textColor;
+            }
+
+            if (!btnPrev.disabled) {
+                btnPrev.style.backgroundColor = secondaryColor;
+                btnPrev.style.color = surfaceColor;
+            } else {
+                btnPrev.style.backgroundColor = `${textColor}20`;
+                btnPrev.style.color = textColor;
+            }
+
+            const questionNumberCircle = document.querySelector('#question-number').parentElement;
+            questionNumberCircle.style.backgroundColor = primaryColor;
+            questionNumberCircle.style.color = surfaceColor;
+        }
+
+        function applyResultColors() {
+            const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+            const btnRestart = document.getElementById('btn-restart');
+            const btnHome = document.getElementById('btn-home');
+
+            btnRestart.style.backgroundColor = primaryColor;
+            btnRestart.style.color = surfaceColor;
+
+            btnHome.style.backgroundColor = secondaryColor;
+            btnHome.style.color = surfaceColor;
+        }
+
+        // Event Listeners
+        document.getElementById('btn-start-quiz').addEventListener('click', startQuiz);
+        document.getElementById('btn-view-history').addEventListener('click', showHistory);
+        document.getElementById('btn-close-history').addEventListener('click', hideHistory);
+        document.getElementById('btn-next').addEventListener('click', nextQuestion);
+        document.getElementById('btn-prev').addEventListener('click', prevQuestion);
+        document.getElementById('btn-restart').addEventListener('click', restartQuiz);
+        document.getElementById('btn-home').addEventListener('click', goHome);
+
+        document.addEventListener('click', async (e) => {
+            if (e.target.closest('.delete-btn')) {
+                const btn = e.target.closest('.delete-btn');
+                const recordId = btn.dataset.id;
+                const record = allRecords.find(r => r.id === recordId);
+
+                if (!record) return;
+
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+
+                const result = await window.dataSdk.delete(record);
+
+                if (result.isOk) {
+                    showToast('Riwayat berhasil dihapus');
+                } else {
+                    showToast('Gagal menghapus riwayat', 'error');
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }
+            }
+        });
+
+        async function init() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error('Failed to initialize data SDK');
+                }
+            }
+
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.background_color || defaultConfig.background_color,
+                                set: (value) => {
+                                    config.background_color = value;
+                                    window.elementSdk.setConfig({ background_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.surface_color || defaultConfig.surface_color,
+                                set: (value) => {
+                                    config.surface_color = value;
+                                    window.elementSdk.setConfig({ surface_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    config.text_color = value;
+                                    window.elementSdk.setConfig({ text_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                                set: (value) => {
+                                    config.primary_action_color = value;
+                                    window.elementSdk.setConfig({ primary_action_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                                set: (value) => {
+                                    config.secondary_action_color = value;
+                                    window.elementSdk.setConfig({ secondary_action_color: value });
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: {
+                            get: () => config.font_family || defaultConfig.font_family,
+                            set: (value) => {
+                                config.font_family = value;
+                                window.elementSdk.setConfig({ font_family: value });
+                            }
+                        },
+                        fontSizeable: {
+                            get: () => config.font_size || defaultConfig.font_size,
+                            set: (value) => {
+                                config.font_size = value;
+                                window.elementSdk.setConfig({ font_size: value });
+                            }
+                        }
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["app_title", config.app_title || defaultConfig.app_title],
+                        ["start_button_label", config.start_button_label || defaultConfig.start_button_label],
+                        ["history_button_label", config.history_button_label || defaultConfig.history_button_label]
+                    ])
+                });
+
+                await onConfigChange(window.elementSdk.config);
+            }
+        }
+
+        init();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b8a8d955676e77a',t:'MTc2NzUyNzc5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
